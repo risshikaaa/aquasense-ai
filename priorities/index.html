@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AquaSense AI · Bengaluru</title>
+    <link rel="icon" href="/aquasense-ai/static/drop.svg" />
+    <link rel="stylesheet" href="/aquasense-ai/static/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="/aquasense-ai/static/city.css" />
+    <script>
+      document.documentElement.dataset.theme =
+        localStorage.getItem("aqua-theme") || "light";
+    </script>
+    <link rel="stylesheet" href="/aquasense-ai/static/workspace.css">
+  <script defer src="/aquasense-ai/static/workspace.js"></script>
+<script src="/aquasense-ai/demo.js"></script>
+ <style>#add,#create,#work,#events,#source,#time,#play,#export,[data-act^="edit"],[data-act^="start"]{display:none!important}.public-note{background:#103645;color:white;text-align:center;padding:6px;font-size:13px}.public-note a{color:#8cf3df}</style></head>
+  <body><div class="public-note">Read-only demo with precomputed results ? <a href="https://github.com/risshikaaa/aquasense-ai">Full project</a></div>
+    <header>
+      <div class="wrap top">
+        <a class="brand" href="/aquasense-ai/"
+          ><img src="/aquasense-ai/static/drop.svg" alt="" />AquaSense <span>AI</span></a
+        >
+        <nav>
+          <a href="/aquasense-ai/">Simulation</a>
+          <a href="/aquasense-ai/map" data-page="map"><i data-i="map"></i>City map</a>
+          <a href="/aquasense-ai/priorities" data-page="priorities"
+            ><i data-i="list"></i>Inspection priorities</a
+          >
+          <a href="/aquasense-ai/reports" data-page="reports"
+            ><i data-i="book"></i>Reports</a
+          >
+          <a href="/aquasense-ai/benchmark">L-Town <i data-i="ext"></i></a>
+        </nav>
+        <div class="tools">
+          <button
+            class="ghost"
+            id="sound"
+            aria-label="Enable emergency sound"
+            title="Enable emergency sound"
+          >
+            <i data-i="mute"></i></button
+          ><button class="ghost" id="theme" aria-label="Change theme"></button
+          ><button class="primary" id="create">
+            <i data-i="plus"></i>Report leak
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section id="demo-guide" aria-label="Project walkthrough" hidden></section>
+      <div class="heading">
+        <div>
+          <div class="kicker"><i data-i="pin"></i>Bengaluru, Karnataka</div>
+          <h1 id="title">Water distribution</h1>
+        </div>
+        <div class="actions">
+          <button class="ghost" id="about">
+            <i data-i="info"></i>Data &amp; scoring</button
+          ><a id="export" href="/aquasense-ai/api/city/export.csv" class="btn"
+            ><i data-i="download"></i>Export CSV</a
+          ><label id="yearLabel" class="btn"
+            ><i data-i="calendar"></i
+            ><select aria-label="Publication year" id="year"></select
+          ></label>
+        </div>
+      </div>
+      <div id="emergency" role="alert" hidden></div>
+      <section id="layout">
+        <article class="mapcard card" id="mapcard">
+          <div class="maphead">
+            <form id="find">
+              <i data-i="search"></i
+              ><input
+                id="query"
+                aria-label="Search pipes, roads or wards"
+                autocomplete="off"
+                placeholder="Search a pipe, road or ward"
+                list="names"
+              /><datalist id="names"></datalist>
+            </form>
+            <div class="actions">
+              <button class="ghost" id="layers">
+                <i data-i="layers"></i>Layers</button
+              ><button
+                class="ghost"
+                id="expand"
+                title="Expand map"
+                aria-label="Expand map"
+              >
+                <i data-i="expand"></i>
+              </button>
+            </div>
+            <div class="floating" id="options" hidden>
+              <label
+                ><input type="checkbox" id="lines" checked />Supply lines</label
+              ><label
+                ><input type="checkbox" id="wards" checked />Ward
+                boundaries</label
+              ><label
+                ><input type="checkbox" id="roads" checked />Major roads</label
+              ><label
+                ><input type="checkbox" id="labels" checked />Place names</label
+              ><label
+                ><input type="checkbox" id="areas" />Public report areas</label
+              ><label
+                ><input type="checkbox" id="tiles" />Street tiles ·
+                online</label
+              >
+            </div>
+          </div>
+          <div
+            id="map"
+            aria-label="Bengaluru supply lines and inspection sites"
+          ></div>
+          <div class="legend">
+            <span><b></b>2014 supply line</span><span><b></b>Selected line</span
+            ><span><em>1</em>Inspection rank</span
+            ><button class="ghost" id="fit"><i data-i="fit"></i>Fit map</button>
+          </div>
+        </article>
+        <aside id="side" class="card"></aside>
+      </section>
+      <section id="board" hidden></section>
+      <section id="stories" hidden></section>
+      <footer>
+        <span
+          >© OpenStreetMap contributors · DataMeet 2022 wards · OpenBangalore
+          2014 water lines</span
+        ><button class="ghost" id="sources">
+          Map credits &amp; limits <i data-i="info"></i>
+        </button>
+      </footer>
+    </main>
+    <dialog id="dialog" aria-labelledby="dh">
+      <div class="row dh">
+        <h2 id="dh"></h2>
+        <button class="ghost" id="close" aria-label="Close">
+          <i data-i="x"></i>
+        </button>
+      </div>
+      <div id="content"></div>
+      <div id="err" hidden role="alert"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <script src="/aquasense-ai/static/leaflet/leaflet.js"></script>
+    <script src="/aquasense-ai/static/city.js"></script>
+  </body>
+</html>
