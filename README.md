@@ -2,9 +2,11 @@
 
 **[Open the live prototype](https://risshikaaa.github.io/aquasense-ai/)**
 
-The public demo includes campus scenarios, the opening L-Town replay and the Bengaluru map. Run the full app locally to save inspections or import sensor files.
+## Project overview
 
-AquaSense AI helps maintenance teams decide which pipe to inspect first. The prototype uses simulated meter readings to flag possible leaks, estimates how much water could be lost and explains why one section ranks above another. A separate Bengaluru map shows how public reports can guide a site visit.
+AquaSense AI helps water maintenance teams decide which pipe to inspect first. High water use and a leak can both increase flow. The prototype compares water entering and leaving a pipe with changes in pressure to flag a possible leak, estimate water loss and explain its inspection priority.
+
+The campus simulation demonstrates detection. L-Town lets you replay a saved event from a larger simulated network. The Bengaluru map uses historical pipelines and public reports to suggest places for field checks.
 
 ## Aquanauts · Team 15
 
@@ -15,13 +17,39 @@ AquaSense AI helps maintenance teams decide which pipe to inspect first. The pro
 | Ajay Mohanlal Shivade | 2562202 |
 | Ansh Kamboj | 2561307 |
 
-## Launch the prototype
+## Key functionalities
 
-Use **64-bit Python 3.12** and a writable folder. Download **Code → Download ZIP** and extract the whole folder, or clone the repository.
+- **Leak detection** uses flow and pressure together to distinguish a suspected leak from a rise in demand.
+- **Location and evidence** highlight the affected campus branch and show its sensor readings over time.
+- **Water loss estimates** show litres per hour and potential daily savings if a repair stops the loss.
+- **Inspection priorities** rank suspected leaks and show how each score was calculated.
+- **Benchmark replay** shows how an alert develops over time in L-Town.
+- **Bengaluru inspections** connect public reports to nearby mapped pipes. The local app also supports field observations, work orders and CSV exports.
 
-**Windows** — double-click **START.bat** in the folder containing app.py. The first launch installs the pinned packages, checks the input files, trains the L-Town model and builds its database. Leave the terminal open while the app runs. The browser opens [localhost on port 5000](http://127.0.0.1:5000/). Stop the server with Ctrl+C.
+## Project workflow
 
-**macOS or Linux** — run these commands in a terminal with Git and Python 3.12 installed. If you extracted the ZIP, open a terminal in the project folder and skip the first two lines.
+1. **Generate readings.** The campus simulator creates 15 minutes of readings for the Library, Residence and Clinic. The selected event starts at minute 10.
+2. **Check the meters.** The app calculates the difference between inlet and outlet flow and checks whether pressure dropped more than expected for the current demand. A missing reading interrupts the check.
+3. **Detect a possible leak.** A random forest model examines each minute of data. Three consecutive leak-like readings trigger an alert.
+4. **Locate the section.** The dashboard highlights the branch between the two meters. A crew would need to confirm the exact location on site.
+5. **Estimate the loss.** The app averages the flow difference over the last three readings. For example, a gap of 18 litres per minute gives 1,080 litres per hour. If that rate continues for 24 hours and a repair stops the leak completely, the potential saving is 25,920 litres.
+6. **Rank inspections.** The campus score gives up to 50 points for estimated loss, 30 for unexpected pressure drop and 20 for the importance of the service. The highest score appears first.
+
+## Setup and installation
+
+The [public demo](https://risshikaaa.github.io/aquasense-ai/) runs in a browser using precomputed results. It includes the campus scenarios, the opening L-Town replay and the Bengaluru map. Install the full app locally to explore other archive dates, import readings or save inspection records.
+
+### Windows
+
+1. Install **64-bit Python 3.12**.
+2. Select **Code → Download ZIP** on GitHub and extract the entire folder.
+3. Open the folder containing `app.py` and double-click **START.bat**.
+4. Keep the terminal open. The first launch needs internet access to install packages. It then checks the bundled data, trains the benchmark model and builds the local database.
+5. Open [http://127.0.0.1:5000/](http://127.0.0.1:5000/) if the browser does not open automatically.
+
+### macOS or Linux
+
+Install Python 3.12 and Git, then run these commands in a terminal.
 
 ```sh
 git clone https://github.com/risshikaaa/aquasense-ai.git
@@ -32,88 +60,37 @@ python -m pip install -r requirements.txt
 python app.py --open
 ```
 
-The first package installation needs internet access. Raw benchmark files, map layers, fonts and scripts are bundled. External articles and optional online street tiles require a connection. If port 5000 is busy, run `python app.py --port 5081 --open` in the activated environment. On Windows use `.venv\Scripts\python.exe` in place of `python` after setup.
+Press **Ctrl+C** in the terminal to stop the server.
 
-## Walkthrough for judges
+## Usage instructions
 
-| Screen | Try this | What to look for |
-| --- | --- | --- |
-| [Campus](https://risshikaaa.github.io/aquasense-ai/) | Run **Peak demand**, then **Residence leak**. | Watch how much water enters and leaves the pipe. During the leak, the gap grows and pressure drops. |
-| [L-Town](https://risshikaaa.github.io/aquasense-ai/benchmark/) | Click **Replay onset**, then **Locate pipe**. | Watch the alert appear and see where the pipe is on the map. |
-| [Bengaluru](https://risshikaaa.github.io/aquasense-ai/map/) | Open **Inspection priorities** and select **BLR-148**. | See why the team would check this pipe first. |
+### 1. Try the [campus simulation](https://risshikaaa.github.io/aquasense-ai/)
 
-## How to interpret the numbers
+1. Choose **Peak demand** and click **Run scenario**. Both flows rise together and the network stays normal.
+2. Run **Residence leak**. Select **B–D** to see the flow gap and pressure drop.
+3. Run **Three leaks** and open **How scoring works** to see why one branch ranks first.
+4. Run **Missing reading** to see how the app handles an offline meter. Click **Reset** to return to normal.
 
-### Campus simulation
+### 2. Replay the [L-Town benchmark](https://risshikaaa.github.io/aquasense-ai/benchmark/)
 
-Imagine a pipe carrying water to a residence. The inlet meter measures how much water enters. The outlet meter measures how much reaches the building. If 110 litres enter in one minute and 92 leave, **18 litres are unaccounted for**. This example assumes there are no taps or tanks between the meters.
+1. Click **Replay onset** to go back 15 minutes before the emergency alert.
+2. Watch the readings advance in five-minute steps until the alert appears.
+3. Click **Locate pipe** to see the recorded pipe on the network.
 
-The [campus simulator](simulation.py) generates one reading per minute for 15 minutes. The selected scenario starts at minute 10. During **Peak demand**, both flows rise together. During a simulated leak, the flow gap grows and pressure falls more than expected.
+The recorded total adds up all listed leaks. Each point on the **AI peak** graph estimates the hourly rate of the largest individual leak at that time.
 
-The model learns these patterns from examples. Three leak-like readings in a row trigger an alert for the section between the meters. **Missing reading** shows what happens when a meter stops reporting. The app marks the data gap and withholds the loss estimate.
+### 3. Review a [Bengaluru inspection](https://risshikaaa.github.io/aquasense-ai/map/)
 
-- **Hourly loss** uses the average flow gap over the last three readings. A gap of 18 litres per minute gives 18 ? 60 = **1,080 litres per hour**.
-- **Potential savings** assume the leak continues at the same rate for 24 hours and a repair stops it completely. In this example, 1,080 ? 24 = **25,920 litres per day**.
-- **Inspection priority** combines water loss (up to 50 points), unexpected pressure drop (up to 30) and service importance (up to 20). Run **Three leaks** to see the ranking. Open **How scoring works** for the calculation.
+1. Open **Inspection priorities** and select **BLR-148** in the 2026 list.
+2. Review the score and choose **Locate on map**. The pin marks a nearby historical pipe that needs verification.
+3. Open **Reports** to read the source. In the local app, use **Start inspection** to track a visit and record findings.
 
-### How well did the campus model perform?
+## Technology and validation
 
-We trained a random forest on 1,800 simulated events and tested it on 1,000 separate events with more variation in the meter readings. Each event lasted five minutes.
+The interface uses HTML, CSS, JavaScript, SVG and Leaflet. Python and Flask serve the local app. NumPy and pandas prepare readings, scikit-learn trains the models, and SQLite stores the benchmark archive and local inspection records. [Package versions](requirements.txt)
 
-| Measure | Result | Calculation |
-| --- | ---: | --- |
-| Precision | 100% | 316 correct alerts out of 316 alerts |
-| Recall | 91.33% | 316 detected out of 346 leak events, 30 missed |
-| F1 | 95.47% | Harmonic mean of precision and recall |
-| False alerts | 0 of 654 | Includes 291 normal demand peaks |
-| Mean delay | 2.04 min | Elapsed time from first affected reading to alert among detected events |
+The campus model trained on 1,800 simulated events and was tested on 1,000 separate events from the same simulator. It detected **316 of 346 leak events** and raised **zero alerts in 654 normal events**. These results apply to the campus simulation. Field performance would require testing with real utility data.
 
-Both sets share one simulator. These figures describe this synthetic test only. Real-world performance requires independent utility measurements and site verification.
+To reproduce the checks, stop the local server and run **REBUILD.bat** on Windows. On macOS or Linux, run `python build.py` followed by `python -m unittest discover -s tests -v` in the activated environment.
 
-### L-Town benchmark
-
-L-Town is a simulated town with a network of water pipes. A benchmark is a test case with a known result. Here, the saved meter readings give the app clues, and the 2018 leak records tell us which pipes actually leaked in the simulation.
-
-**Replay onset** takes you back 15 minutes before the emergency alert. The app plays the saved readings in five-minute steps. When the alert appears, **Locate pipe** shows the recorded pipe on the network.
-
-**How to read the numbers**
-
-- **Recorded loss** adds up all the leaks listed at the selected time. In the opening example, four pipes lose a combined **55.71 m?/h**. The largest leak is on **p673** at **28.40 m?/h**. [View the original leak records](data/raw/2018_Leakages.csv).
-- **AI peak** shows the estimated rate of the biggest individual leak at each point over the last 24 hours. For example, 24 m?/h means 24,000 litres per hour, or about 2,000 litres during one five-minute interval.
-- **Suggested pipes** are places to inspect near sensors showing unusual pressure drops. In the opening example, the app suggests p155 first and also includes p673. A crew would still need to check which pipe is leaking.
-
-The opening example comes from the period used to train the model. It demonstrates how the replay works. The 2019 readings support estimates only. [Data sources and technical details](OPERATIONS.md#data-credits).
-
-### Bengaluru reports
-
-The [report list](data/city/evidence.csv) contains 19 selected articles with publication dates and URLs. The map uses 378 historical supply lines and 243 ward references. The closest eligible line within 1.5 km of a road or ward reference can become an inspection suggestion. The app uses a fixed scoring date of 16 December 2026.
-
-**Preventive** means a crew should visit the suggested location to check whether there is a problem.
-
-For BLR-148, **95/100** comes from reported impact (40), recency (25), follow-up (20) and proximity (10). The 377 m gap measures distance from the Shantinagar reference to the mapped line. The article describes discoloured water and leaves the cause unresolved. A crew must confirm the location and condition. See [city methodology and map licences](CITY.md) for sources, exclusions and all score bands.
-
-## Technology
-
-| Component | Purpose |
-| --- | --- |
-| HTML, CSS, JavaScript, SVG and Leaflet | Interactive dashboards, charts, pipe diagrams and map layers |
-| Python and Flask | Local web server and JSON endpoints |
-| NumPy, pandas and SciPy | Simulation, numerical operations and sensor data preparation |
-| scikit-learn and joblib | Classification, regression and local model storage |
-| SQLite | Benchmark archive, sensor imports, field observations and work orders |
-
-Versions are pinned in [requirements.txt](requirements.txt). The optional map preparation utility also uses Shapely and pyproj. The web app uses the prepared layers.
-
-## Reproduce the checks
-
-Stop the server first. On Windows, **REBUILD.bat** rebuilds the archive and runs the tests. In an activated environment on any platform, run the following from the project root.
-
-```sh
-python build.py
-python -m unittest discover -s tests -v
-python -c "from simulation import train; print(train()[1])"
-```
-
-The clean Windows rebuild passed **26 tests** covering campus scenarios, benchmark replay, validation, map matching, scoring and work orders. The app regenerates the archive and model locally. The repository excludes local work orders, user imports, virtual environments and caches.
-
-See [operations and API guide](OPERATIONS.md) for CSV formats, benchmark scoring, thresholds and data credits. The benchmark data uses CC BY 4.0. See [CITY.md](CITY.md) for the distinct reuse terms of the ward, road and historical water line layers. The historical line archive has no explicit redistribution licence in its linked README.
+[Benchmark data sources and technical details](OPERATIONS.md) · [Bengaluru map sources and scoring](CITY.md)
