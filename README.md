@@ -2,6 +2,15 @@
 
 AquaSense AI helps maintenance teams decide which pipe to inspect first. The prototype uses simulated meter readings to flag possible leaks, estimates how much water could be lost and explains why one section ranks above another. A separate Bengaluru map shows how public reports can guide a site visit.
 
+## Aquanauts · Team 15
+
+| Team member | Registration number |
+| --- | --- |
+| Rishika Sharma | 2562050 |
+| Ayushman Ghosh | 2562016 |
+| Ajay Mohanlal Shivade | 2562202 |
+| Ansh Kamboj | 2561307 |
+
 ## Launch the prototype
 
 Use **64-bit Python 3.12** and a writable folder. Download **Code → Download ZIP** and extract the whole folder, or clone the repository.
