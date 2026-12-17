@@ -1,0 +1,4 @@
+* text=auto
+data/raw/** -text
+data/city/** -text
+*.bat text eol=crlf

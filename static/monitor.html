@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f3f6f7">
+<title>Network monitor | AquaSense AI</title>
+<link rel="icon" href="/static/drop.svg">
+<link rel="preload" href="/static/DMSans_400Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/static/monitor.css">
+<script defer src="/static/monitor.js"></script>
+  <link rel="stylesheet" href="/static/workspace.css">
+  <script defer src="/static/workspace.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to monitor</a>
+<header><div class="wrap bar">
+<a class="brand" href="/"><img src="/static/drop.svg" width="29" height="32" alt="">AquaSense <strong>AI</strong></a>
+<nav aria-label="Workspace"><a aria-current="page" href="/">Simulation</a><a href="/map">Bengaluru map</a><a href="/benchmark">L-Town benchmark</a></nav>
+<button id="model">Model results</button>
+</div></header>
+<main class="wrap" id="main">
+      <section id="demo-guide" aria-label="Project walkthrough" hidden></section>
+<div class="heading">
+<div><h1>Network monitor</h1><p>Campus simulation with readings every minute</p></div>
+<form id="controls">
+<label for="scenario">Scenario</label>
+<select id="scenario" name="scenario">
+<option value="residence">Residence leak</option><option value="library">Library leak</option>
+<option value="clinic">Clinic leak</option><option value="multiple">Three leaks</option>
+<option value="peak">Peak demand</option><option value="offline">Missing reading</option>
+</select>
+<button class="primary" type="submit">Run scenario</button>
+<button id="reset" type="button">Reset</button>
+</form></div>
+<noscript>Enable JavaScript to run the simulation.</noscript>
+<p role="alert" id="error" hidden></p>
+<section id="summary" aria-label="Network status" aria-live="polite"></section>
+<div class="workspace">
+<section class="network">
+<div class="row"><h2>Campus network</h2><span id="mode"></span></div>
+<div class="diagram">
+<svg viewBox="0 0 620 300" aria-hidden="true" preserveAspectRatio="none">
+<defs><pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="currentColor"/></pattern></defs>
+<rect width="620" height="300" fill="url(#grid)"/>
+<g fill="none" stroke-linecap="round">
+<path class="trunk" d="M85 150H208"/>
+<path id="pipeBC" d="M208 150V70Q208 50 228 50H490"/>
+<path id="pipeBD" d="M208 150H490"/>
+<path id="pipeBE" d="M208 150V230Q208 250 228 250H490"/>
+</g></svg>
+<div class="reservoir"><svg viewBox="0 0 60 66" width="56" height="62" aria-hidden="true">
+<path d="M8 13v39a22 8 0 0 0 44 0V13" fill="var(--deep)" stroke="currentColor" stroke-width="2"/>
+<path d="M12 31q8-6 18 0t18 0V51q-18 9-36 0Z" fill="currentColor"/>
+<ellipse cx="30" cy="13" rx="22" ry="8" fill="var(--deep)" stroke="currentColor" stroke-width="2"/>
+</svg>Reservoir</div>
+<div class="junction">B</div><div id="branches"></div>
+</div>
+<div class="legend"><span>Normal</span><span>Suspected leak</span><span>Missing data</span></div>
+</section>
+<section class="panel" id="detail" aria-label="Section evidence"></section>
+</div>
+<section class="queue"><div class="row"><h2>Inspection priority</h2><button id="method">How scoring works</button></div>
+<div id="list"></div></section>
+<footer>Simulated readings only. Verify suspected leaks in the field. Potential savings assume the estimated loss continues for 24 hours and repair stops it completely.</footer>
+</main>
+<dialog aria-labelledby="title"><div class="row"><h2 id="title"></h2><form method="dialog"><button>Close</button></form></div><div id="notes"></div></dialog>
+</body></html>

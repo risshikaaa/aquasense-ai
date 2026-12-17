@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AquaSense AI · L-Town benchmark</title>
+    <link rel="stylesheet" href="/static/style.css" />
+    <link rel="icon" href="/static/drop.svg" />
+    <script>
+      document.documentElement.dataset.theme =
+        localStorage.getItem("aqua-theme") || "light";
+    </script>
+    <link rel="stylesheet" href="/static/workspace.css">
+  <script defer src="/static/workspace.js"></script>
+</head>
+  <body>
+    <header>
+      <div class="shell top">
+        <a class="brand" href="/" aria-label="AquaSense AI home"
+          ><img src="/static/drop.svg" alt="" />AquaSense <b>AI</b></a
+        >
+        <nav>
+          <a class="link" href="/map">← Bengaluru map</a>
+          <button class="here" id="overview">
+            <i data-icon="map"></i>Monitor</button
+          ><button id="events"><i data-icon="activity"></i>Alert history</button
+          ><button id="work">
+            <i data-icon="orders"></i>Work orders <b id="badge" hidden></b>
+          </button>
+        </nav>
+        <div class="tools">
+          <button
+            class="icon"
+            id="audio"
+            title="Turn on emergency sound"
+            aria-label="Turn on emergency sound"
+          >
+            <i data-icon="mute"></i></button
+          ><button
+            class="icon"
+            id="theme"
+            aria-label="Switch theme"
+            title="Switch theme"
+          ></button>
+          <button class="primary" id="add">
+            <i data-icon="plus"></i>Report leak
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="shell">
+      <section id="demo-guide" aria-label="Project walkthrough" hidden></section>
+      <div id="incoming" hidden role="alert"></div>
+      <div class="intro">
+        <div>
+          <h1>L-Town benchmark</h1>
+          <div id="sourceName">Reading local network…</div>
+        </div>
+        <div class="actions">
+          <button id="source">
+            <i data-icon="db"></i><span id="sourceText">Data source</span
+            ><i data-icon="down"></i>
+          </button>
+          <button id="time">
+            <i data-icon="calendar"></i><span id="when">Select time</span
+            ><i data-icon="down"></i>
+          </button>
+          <button
+            id="play"
+            class="square"
+            title="Replay five-minute readings"
+            aria-label="Play archive"
+          >
+            <i data-icon="play"></i>
+          </button>
+        </div>
+      </div>
+      <section id="warning" aria-live="polite"></section>
+      <div class="panels">
+        <section class="card" id="mapPanel">
+          <div class="hd">
+            <h2>Distribution network</h2>
+            <div class="row">
+              <form id="find">
+                <i data-icon="search"></i
+                ><input
+                  type="search"
+                  id="query"
+                  placeholder="Pipe ID"
+                  list="assets"
+                  aria-label="Search for pipe or node"
+                  required
+                /><datalist id="assets"></datalist>
+              </form>
+              <button
+                class="icon"
+                id="expand"
+                title="Expand map"
+                aria-label="Expand map"
+              >
+                <i data-icon="expand"></i>
+              </button>
+            </div>
+          </div>
+          <div class="canvas">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              id="map"
+              role="img"
+              aria-label="L-Town water network. Select a pipe or use the search field."
+            ></svg>
+            <div id="tip" hidden></div>
+            <div class="zooms">
+              <button id="in" title="Zoom in" aria-label="Zoom in">
+                <i data-icon="plus"></i></button
+              ><button id="out" title="Zoom out" aria-label="Zoom out">
+                <i data-icon="minus"></i></button
+              ><button id="fit" title="Fit network" aria-label="Fit network">
+                <i data-icon="fit"></i>
+              </button>
+            </div>
+            <div class="mapSwitch">
+              <label
+                ><input type="checkbox" checked id="sensors" />Sensors</label
+              ><label><input type="checkbox" id="ids" />Pipe IDs</label>
+            </div>
+            <div id="locator" hidden></div>
+          </div>
+          <div class="legend">
+            <span><b class="circle"></b>Pressure sensor</span
+            ><span><b class="block"></b>Reservoir / tank</span
+            ><span><b class="line"></b>Pipe</span><span id="key"></span>
+          </div>
+        </section>
+        <section id="queue" class="card">
+          <div class="hd">
+            <h2 id="queueTitle">Repair priority</h2>
+            <button
+              class="icon"
+              id="help"
+              aria-label="How priority works"
+              title="How priority works"
+            >
+              <i data-icon="info"></i>
+            </button>
+          </div>
+          <div id="summary"></div>
+          <div id="ranked"></div>
+          <div id="endQueue"></div>
+        </section>
+      </div>
+      <section id="trend" class="card">
+        <div class="hd">
+          <h2 id="trendTitle">Sensor trends</h2>
+          <div id="tabs"></div>
+        </div>
+        <div class="stats" id="stats"></div>
+        <div class="chart" id="chart"></div>
+        <div id="scale"></div>
+      </section>
+      <footer>
+        <span id="graphStats"></span
+        ><button class="link" id="guide">
+          How to use AquaSense <i data-icon="right"></i>
+        </button>
+      </footer>
+    </main>
+    <dialog id="dialog">
+      <div class="hd">
+        <h2 id="heading"></h2>
+        <button class="icon" id="close" aria-label="Close dialog">
+          <i data-icon="x"></i>
+        </button>
+      </div>
+      <div id="body"></div>
+      <div id="error" role="alert" hidden></div>
+    </dialog>
+    <div id="toast" hidden role="status"></div>
+    <script src="/static/graph.js"></script>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

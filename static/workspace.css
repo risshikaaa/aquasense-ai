@@ -1,0 +1,85 @@
+:root {
+  --demo-deep: #0b2432;
+  --demo-surface: #153747;
+  --demo-text: #e5f2f4;
+  --demo-accent: #8cf3df;
+  --demo-line: #416272;
+  --demo-shadow: #0b24321a;
+}
+
+#demo-guide {
+  margin-block: 16px 0;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--demo-deep);
+  color: var(--demo-text);
+  box-shadow: 0 5px 16px var(--demo-shadow);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+#demo-guide[hidden] { display: none; }
+#demo-guide:has(details[open]) { grid-template-columns: minmax(0, 1fr); }
+#demo-guide .demo-nav { display: flex; flex-wrap: wrap; width: auto; gap: 4px; }
+.demo-nav a, .demo-notes summary {
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 700;
+  padding: 8px 10px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  color: inherit;
+  text-decoration: none;
+}
+.demo-nav a:hover, .demo-nav a[aria-current], .demo-notes summary:hover {
+  background: var(--demo-surface);
+  border-color: var(--demo-line);
+  color: var(--demo-accent);
+}
+.demo-notes summary { cursor: pointer; white-space: nowrap; }
+.demo-tip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  border-top: 1px solid var(--demo-line);
+  padding: 12px 10px 5px;
+  font-size: 14px;
+}
+.demo-tip p { color: inherit; margin: 0; }
+.demo-tip a { color: var(--demo-accent); text-decoration: underline; }
+#demo-guide :focus-visible { outline: 2px solid var(--demo-accent); outline-offset: 2px; }
+#mapPanel, #mapcard, #side, #board .card, #stories .card {
+  box-shadow: 0 6px 18px var(--demo-shadow);
+}
+#board .feature {
+  border-inline-start: 4px solid var(--tone, var(--brand));
+  box-shadow: 0 6px 18px var(--demo-shadow);
+}
+#stories .news article {
+  border-block-start: 3px solid var(--brand);
+}
+#stories .news article .row small {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--pale);
+  color: var(--ink);
+}
+#mapPanel .canvas {
+  box-shadow: inset 0 1px 0 var(--border);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #mapPanel, #mapcard, #side, #board .feature, #board .card, #stories .card, .demo-tip {
+    animation: workspace-appear 300ms ease-out both;
+  }
+}
+@keyframes workspace-appear {
+  from { opacity: .65; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 560px) {
+  #demo-guide { grid-template-columns: minmax(0, 1fr); }
+  .demo-nav a, .demo-notes summary { padding-inline: 7px; }
+}

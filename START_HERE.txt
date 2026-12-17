@@ -1,0 +1,33 @@
+AquaSense AI   |   Bengaluru edition
+
+1. Extract the entire ZIP. Use 64-bit Python 3.12.
+2. Double-click START.bat. The first launch needs internet for packages.
+3. Keep that terminal open. Your browser opens http://127.0.0.1:5000
+
+Campus demo
+Start with normal readings. Run Peak demand and compare both flows.
+Run Residence leak. The shaded interval starts at minute 10.
+Select Three leaks to compare scores and click a row to inspect it.
+Missing reading shows how an offline meter affects the estimate.
+Reset restores normal demand. Model results shows held-out performance.
+
+Optional Bengaluru map
+Choose Bengaluru map in the top navigation.
+Open Inspection priorities. Select Review pipe to see why it ranks first.
+Choose Locate on map. The numbered pin marks a point on a historical line.
+Purple shows an approximate reference for the reported area.
+
+Log an observation
+Click a supply line and choose Report here. Add a landmark and condition.
+Only enter a loss rate if measured. Save to see the ranked queue.
+Use Review and Update work order for notes, crew, status or escalation.
+Closing an inspection requires notes. All changes are local to this laptop.
+
+Know the difference
+Bengaluru uses archived supply lines and selected public reports through
+7 December 2026. BLR numbers are local map references. The preventive
+list suggests places to check. It does not confirm current leaks.
+Sensor AI opens the separate L-Town benchmark. Use Replay onset there to
+watch an emergency develop in historical readings.
+
+Read CITY.md for the sources and score. See README.md for startup help.

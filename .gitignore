@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Generated benchmark files and private local records
+data/*.sqlite*
+data/*.joblib
+data/*.tmp
