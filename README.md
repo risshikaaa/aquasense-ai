@@ -1,5 +1,9 @@
 # AquaSense AI
 
+**[Open the live prototype](https://risshikaaa.github.io/aquasense-ai/)**
+
+The public demo includes campus scenarios, the opening L-Town replay and the Bengaluru map. Run the full app locally to save inspections or import sensor files.
+
 AquaSense AI helps maintenance teams decide which pipe to inspect first. The prototype uses simulated meter readings to flag possible leaks, estimates how much water could be lost and explains why one section ranks above another. A separate Bengaluru map shows how public reports can guide a site visit.
 
 ## Aquanauts · Team 15
@@ -34,9 +38,9 @@ The first package installation needs internet access. Raw benchmark files, map l
 
 | Screen | Try this | What to look for |
 | --- | --- | --- |
-| [Campus](http://127.0.0.1:5000/) | Run **Peak demand**, then **Residence leak**. | Watch how much water enters and leaves the pipe. During the leak, the gap grows and pressure drops. |
-| [L-Town](http://127.0.0.1:5000/benchmark) | Click **Replay onset**, then **Locate pipe**. | Watch the alert appear and see where the pipe is on the map. |
-| [Bengaluru](http://127.0.0.1:5000/map) | Open **Inspection priorities** and select **BLR-148**. | See why the team would check this pipe first. |
+| [Campus](https://risshikaaa.github.io/aquasense-ai/) | Run **Peak demand**, then **Residence leak**. | Watch how much water enters and leaves the pipe. During the leak, the gap grows and pressure drops. |
+| [L-Town](https://risshikaaa.github.io/aquasense-ai/benchmark/) | Click **Replay onset**, then **Locate pipe**. | Watch the alert appear and see where the pipe is on the map. |
+| [Bengaluru](https://risshikaaa.github.io/aquasense-ai/map/) | Open **Inspection priorities** and select **BLR-148**. | See why the team would check this pipe first. |
 
 ## How to interpret the numbers
 
