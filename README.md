@@ -1,6 +1,6 @@
 # AquaSense AI
 
-A water leak detection and inspection planning prototype for Code4Climate. Try a leak on a simulated campus, replay a recorded benchmark incident and explore where a crew could investigate a Bengaluru report.
+AquaSense AI helps maintenance teams decide which pipe to inspect first. The prototype uses simulated meter readings to flag possible leaks, estimates how much water could be lost and explains why one section ranks above another. A separate Bengaluru map shows how public reports can guide a site visit.
 
 ## Launch the prototype
 
@@ -25,23 +25,27 @@ The first package installation needs internet access. Raw benchmark files, map l
 
 | Screen | Try this | What to look for |
 | --- | --- | --- |
-| [Campus](http://127.0.0.1:5000/) | Run Peak demand, Residence leak, Three leaks and Missing reading | Compare the flow gap, pressure change, ranking and missing-meter behavior. |
-| [L-Town](http://127.0.0.1:5000/benchmark) | Inspect the opening recorded event, use Compare with AI, then return to Recorded and choose Replay onset | Check the suggested pipes against the known event and watch the queue change. |
-| [Bengaluru](http://127.0.0.1:5000/map) | Open Inspection priorities, review BLR-148 and follow its source under Reports | Trace an area-based inspection suggestion back to the original report. |
+| [Campus](http://127.0.0.1:5000/) | Run **Peak demand**, then **Residence leak**. | Watch how much water enters and leaves the pipe. During the leak, the gap grows and pressure drops. |
+| [L-Town](http://127.0.0.1:5000/benchmark) | Click **Replay onset**, then **Locate pipe**. | Watch the alert appear and see where the pipe is on the map. |
+| [Bengaluru](http://127.0.0.1:5000/map) | Open **Inspection priorities** and select **BLR-148**. | See why the team would check this pipe first. |
 
 ## How to interpret the numbers
 
 ### Campus simulation
 
-[simulation.py](simulation.py) generates one reading per minute for 15 minutes. The scenario begins at minute 10. Library, Residence and Clinic receive simulated losses of 7, 18 and 12 L/min respectively when selected. Peak demand adds 45% of each branch's baseline. These are demonstration settings.
+Imagine a pipe carrying water to a residence. The inlet meter measures how much water enters. The outlet meter measures how much reaches the building. If 110 litres enter in one minute and 92 leave, **18 litres are unaccounted for**. This example assumes there are no taps or tanks between the meters.
 
-The classifier uses inlet flow minus outlet flow and the pressure drop above the assumed normal drop of 0.003 bar per L/min of outlet flow. Three consecutive positive readings trigger an alert. Missing data breaks the streak. The meters bound the suspected section. Unmetered withdrawals, storage or faulty meters could invalidate the estimate in the field.
+The [campus simulator](simulation.py) generates one reading per minute for 15 minutes. The selected scenario starts at minute 10. During **Peak demand**, both flows rise together. During a simulated leak, the flow gap grows and pressure falls more than expected.
 
-- Estimated L/h = average flow gap over the last three readings × 60, rounded and bounded below by zero for flagged branches.
-- Potential L/day saved = estimated L/h × 24, assuming constant loss and a complete repair. In Three leaks, the noisy estimates total 358 + 1,112 + 598 = **2,068 L/h**, or **49,632 L/day** under those assumptions.
-- Priority adds rounded loss points (L/h divided by 24, capped at 50), excess pressure points (bar × 30, capped at 30) and service points (8 library, 14 residence, 20 clinic). Medium starts at 40 and high at 70. These weights are design choices.
+The model learns these patterns from examples. Three leak-like readings in a row trigger an alert for the section between the meters. **Missing reading** shows what happens when a meter stops reporting. The app marks the data gap and withholds the loss estimate.
 
-**Reproduced campus evaluation.** The random forest trains on 1,800 five-minute events (seed 12). A separate 1,000 events use seed 57 and a 1.2 multiplier on flow and downstream pressure noise. A test event counts as detected if any three consecutive readings trigger the classifier.
+- **Hourly loss** uses the average flow gap over the last three readings. A gap of 18 litres per minute gives 18 ? 60 = **1,080 litres per hour**.
+- **Potential savings** assume the leak continues at the same rate for 24 hours and a repair stops it completely. In this example, 1,080 ? 24 = **25,920 litres per day**.
+- **Inspection priority** combines water loss (up to 50 points), unexpected pressure drop (up to 30) and service importance (up to 20). Run **Three leaks** to see the ranking. Open **How scoring works** for the calculation.
+
+### How well did the campus model perform?
+
+We trained a random forest on 1,800 simulated events and tested it on 1,000 separate events with more variation in the meter readings. Each event lasted five minutes.
 
 | Measure | Result | Calculation |
 | --- | ---: | --- |
@@ -55,17 +59,23 @@ Both sets share one simulator. These figures describe this synthetic test only. 
 
 ### L-Town benchmark
 
-The [BattLeDIM dataset](https://doi.org/10.5281/zenodo.4017659) supplies simulated network readings. [build.py](build.py) checks 10 files against [SHA-256 hashes](data/SHA256SUMS), checks five-minute timestamps and validates readings. Both 2018 and 2019 contain **105,120 timestamps** (365 × 24 × 12). Summing 82 demand channels reduces 119 raw sensor channels to 38 columns. The checksums detect changes relative to this repository's input snapshot.
+L-Town is a simulated town with a network of water pipes. A benchmark is a test case with a known result. Here, the saved meter readings give the app clues, and the 2018 leak records tell us which pipes actually leaked in the simulation.
 
-**Source verification.** All nine bundled CSVs matched the MD5 digests in the [Zenodo record](https://zenodo.org/records/4017659). The network file differs from the Zenodo geometry. This project uses the [KIOS competition network](https://github.com/KIOS-Research/BattLeDIM/blob/master/Scoring%20Algorithm/competition_data/L-TOWN.inp), verified against its Git LFS SHA-256 pointer. File checks establish provenance and integrity. Model performance depends on the test design.
+**Replay onset** takes you back 15 minutes before the emergency alert. The app plays the saved readings in five-minute steps. When the alert appears, **Locate pipe** shows the recorded pipe on the network.
 
-Only 2018 includes pipe-level reference labels in this build. At 22:15 on 15 March 2018 the [leakage CSV](data/raw/2018_Leakages.csv) lists p673 at 28.40, p461 at 19.99, p257 at 6.75 and p427 at 0.57 m³/h. These sum to **55.71 m³/h**. The AI peak graph estimates the largest individual leak at each five-minute step. Divide a rate by 12 for the volume in that interval. The largest pipe can change during the 24-hour window.
+**How to read the numbers**
 
-[core.py](core.py) uses a pressure baseline and a random forest regressor trained on January–June 2018. The opening event falls inside training. [topology.py](topology.py) searches connected pipes near pressure deficits. In the opening case p155 ranks ahead of p673, which appears among the candidates. Treat the replay as a demonstration. The 2019 sensor series supports estimates only because the original project recorded a checksum discrepancy for that year's leakage labels.
+- **Recorded loss** adds up all the leaks listed at the selected time. In the opening example, four pipes lose a combined **55.71 m?/h**. The largest leak is on **p673** at **28.40 m?/h**. [View the original leak records](data/raw/2018_Leakages.csv).
+- **AI peak** shows the estimated rate of the biggest individual leak at each point over the last 24 hours. For example, 24 m?/h means 24,000 litres per hour, or about 2,000 litres during one five-minute interval.
+- **Suggested pipes** are places to inspect near sensors showing unusual pressure drops. In the opening example, the app suggests p155 first and also includes p673. A crew would still need to check which pipe is leaking.
+
+The opening example comes from the period used to train the model. It demonstrates how the replay works. The 2019 readings support estimates only. [Data sources and technical details](OPERATIONS.md#data-credits).
 
 ### Bengaluru reports
 
 The [report list](data/city/evidence.csv) contains 19 selected articles with publication dates and URLs. The map uses 378 historical supply lines and 243 ward references. The closest eligible line within 1.5 km of a road or ward reference can become an inspection suggestion. The app uses a fixed scoring date of 16 December 2026.
+
+**Preventive** means a crew should visit the suggested location to check whether there is a problem.
 
 For BLR-148, **95/100** comes from reported impact (40), recency (25), follow-up (20) and proximity (10). The 377 m gap measures distance from the Shantinagar reference to the mapped line. The article describes discoloured water and leaves the cause unresolved. A crew must confirm the location and condition. See [city methodology and map licences](CITY.md) for sources, exclusions and all score bands.
 
